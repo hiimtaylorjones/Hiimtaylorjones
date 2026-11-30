@@ -107,6 +107,24 @@ p {
   line-height: 1.75em;
 }
 
+/* Post body lists match paragraph text. Sized on the top-level list so
+   nested lists and paragraphs inside list items don't compound the em. */
+.post-content {
+  > ul,
+  > ol {
+    font-size: 1.2em;
+    line-height: 1.75em;
+  }
+
+  li {
+    margin-bottom: 0.5em;
+
+    p {
+      font-size: inherit;
+    }
+  }
+}
+
 /* Post header row: date and collection on the left, admin Edit button on the right.
    Wraps so the button drops below the details on narrow screens. */
 .post-meta {
