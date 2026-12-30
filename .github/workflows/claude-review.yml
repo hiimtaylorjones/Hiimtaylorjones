@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   review:
-    # Forks and Dependabot don't get the secrets.
+    # Forks and Dependabot can't request the login token.
     if: >-
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -23,25 +23,19 @@ jobs:
       contents: read
       pull-requests: write
       id-token: write
-    env:
-      HAS_CREDENTIAL: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
-
     steps:
-      - name: Explain a skipped review
-        if: env.HAS_CREDENTIAL != 'true'
-        run: echo "::notice::No ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret, so the review was skipped."
-
       - uses: actions/checkout@v6
-        if: env.HAS_CREDENTIAL == 'true'
         with:
           fetch-depth: 1
 
       - uses: anthropics/claude-code-action@v1
-        if: env.HAS_CREDENTIAL == 'true'
         with:
-          # Only one of these needs to be set.
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Logs in with GitHub's own identity token, so there is no key to store.
+          # These are IDs, not secrets. Don't add an API key too: it would take over.
+          anthropic_federation_rule_id: fdrl_01EdpVAtMhL6UAaLUDUJo4y5
+          anthropic_organization_id: 321a2c75-df61-81c0-8000-049706599505
+          anthropic_service_account_id: svac_01VpuKGBEUSqkafwffR6YPto
+          anthropic_workspace_id: wrkspc_01HK8Qqwu1QV9VP96U4pkpqk
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
