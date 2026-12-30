@@ -129,7 +129,7 @@ Scopes: `Collection.active`, and `Collection.listable` for the index — active 
 
 `.github/workflows/ci.yml` runs on every push and pull request: Postgres 16 service container, Ruby (version read from `.ruby-version`) via `ruby/setup-ruby` with gem caching, then `bin/verify`, which rebuilds the test database from `db/schema.rb`, checks autoloading and runs the specs.
 
-`.github/workflows/claude-review.yml` has Claude review each PR against `REVIEW.md` when it opens. It only comments. It needs the Claude GitHub App, and logs in to Anthropic through Workload Identity Federation instead of a stored key. The federation rule in the Claude Console must accept the subject `repo:hiimtaylorjones/Hiimtaylorjones:pull_request`.
+`.github/workflows/claude-review.yml` has Claude review each PR against `REVIEW.md` when it opens. It only comments. It needs the Claude GitHub App and a `CLAUDE_CODE_OAUTH_TOKEN` repo secret, made with `claude setup-token`, which runs reviews on Taylor's Claude plan. The review skips any PR that edits its own workflow file, so a green check there doesn't mean it was reviewed.
 
 ## Testing
 

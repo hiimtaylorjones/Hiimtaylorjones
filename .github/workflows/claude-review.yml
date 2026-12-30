@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   review:
-    # Forks and Dependabot can't request the login token.
+    # Forks and Dependabot don't get the secret.
     if: >-
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -30,12 +30,8 @@ jobs:
 
       - uses: anthropics/claude-code-action@v1
         with:
-          # Logs in with GitHub's own identity token, so there is no key to store.
-          # These are IDs, not secrets. Don't add an API key too: it would take over.
-          anthropic_federation_rule_id: fdrl_01EdpVAtMhL6UAaLUDUJo4y5
-          anthropic_organization_id: 321a2c75-df61-81c0-8000-049706599505
-          anthropic_service_account_id: svac_01VpuKGBEUSqkafwffR6YPto
-          anthropic_workspace_id: wrkspc_01HK8Qqwu1QV9VP96U4pkpqk
+          # Runs on Taylor's Claude plan. Renew with `claude setup-token` when it expires.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
