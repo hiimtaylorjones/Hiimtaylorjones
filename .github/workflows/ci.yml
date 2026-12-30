@@ -38,8 +38,5 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Set up database
-        run: bundle exec rails db:schema:load
-
-      - name: Run tests
-        run: bundle exec rspec spec
+      - name: Verify
+        run: bin/verify

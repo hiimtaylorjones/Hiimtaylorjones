@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The one check to run before calling work done. CI runs it too.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export RAILS_ENV=test
+
+# The next step wipes the database, so refuse one that isn't a test database.
+case "${DATABASE_URL:-}" in
+  "" | *_test | *_test\?*) ;;
+  *) echo "verify: DATABASE_URL is not a *_test database, stopping." >&2; exit 1 ;;
+esac
+
+echo "==> Rebuilding the test database from db/schema.rb"
+bundle exec rails db:test:prepare
+
+echo "==> Checking that every file autoloads"
+bundle exec rails zeitwerk:check
+
+echo "==> Running specs"
+bundle exec rspec spec
+
+echo "==> Verified"
