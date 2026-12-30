@@ -13,7 +13,8 @@ Delete this section if no AI tools were used.
 -
 
 ## Checklist
-- [ ] `bundle exec rspec spec` passes
+- [ ] `bin/verify` passes
+- [ ] `changes/<slug>/plan.md` matches what was built, if there is one
 - [ ] Any new route sits above the `get '*path'` catch-all
 - [ ] Post visibility goes through `Post.published` / `published?`
 - [ ] AGENTS.md updated if behavior or architecture changed

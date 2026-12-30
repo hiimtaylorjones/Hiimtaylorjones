@@ -23,6 +23,9 @@ bundle install
 # Start development server (Puma via Heroku CLI)
 heroku local -f Procfile.dev
 
+# Check everything before calling work done (CI runs this too)
+bin/verify
+
 # Run all tests
 bundle exec rspec spec
 
@@ -36,6 +39,26 @@ bundle exec rake db:seed
 # Rails console
 bundle exec rails console
 ```
+
+## Change process
+
+Sizeable changes leave a trail in `changes/<slug>/`, and each file is the input to the next step. Templates are in `changes/_templates/`.
+
+1. **`intent.md`**: the problem and the outcome, in Taylor's words.
+2. **`spec.md`**: the behaviour and design, with any conflict with this file called out.
+3. **`plan.md`**: the files, order of work, risks, and the specs that prove it.
+4. **Build**: follow the plan. If the work departs from it, update `plan.md` in the same commit.
+5. **Verify and review**: `bin/verify` passes, then a PR reviewed against `REVIEW.md`.
+
+Taylor accepts each file before the next step starts. Agents never set a status to `accepted` on their own, and never write application code before the plan is accepted.
+
+**Use it for** new features, schema or auth changes, new dependencies, and anything that changes who can see what. **Skip it for** bug fixes, copy, styling, version bumps and small refactors. If unsure, ask.
+
+**Bug fixes:** write a spec that fails because of the bug, then fix the code without editing that spec.
+
+**Repeated mistakes:** when an agent gets the same thing wrong twice, propose a rule for this file. If the rule must always hold, propose a spec or a hook instead.
+
+`changes/` is public along with the rest of the repo. Keep secrets, private details and unfixed security holes out of it.
 
 ## Architecture
 
@@ -104,7 +127,9 @@ Scopes: `Collection.active`, and `Collection.listable` for the index — active 
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request: Postgres 16 service container, Ruby (version read from `.ruby-version`) via `ruby/setup-ruby` with gem caching, then `rails db:schema:load` and `rspec spec`.
+`.github/workflows/ci.yml` runs on every push and pull request: Postgres 16 service container, Ruby (version read from `.ruby-version`) via `ruby/setup-ruby` with gem caching, then `bin/verify`, which rebuilds the test database from `db/schema.rb`, checks autoloading and runs the specs.
+
+`.github/workflows/claude-review.yml` has Claude review each PR against `REVIEW.md` when it opens. It only comments. It needs the Claude GitHub App plus an `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` repo secret, and skips itself without a secret.
 
 ## Testing
 
